@@ -59,11 +59,20 @@ export function start<C extends Card>(deck: Deck, cfg: Def<C>, cards: CardIndex<
     return !!c && !!needs?.test(c);
   };
   if (needs && [...hand, ...library].some(fits)) {
+    // Like the real rule, keep redrawing. A deck with a single Basic needs ~9 tries on average; the old
+    // cap of 50 still missed about 1 hand in 600, which made tests (and the occasional goldfish) fail.
     let redraws = 0;
-    while (!hand.some(fits) && redraws < 50) {
+    while (!hand.some(fits) && redraws < 1000) {
       library = shuffle([...library, ...hand], random);
       hand = library.splice(0, handSize);
       redraws++;
+    }
+    // Safety net so the opening hand is guaranteed (only reachable with a broken random source):
+    // swap one required card from the library into a random hand slot.
+    if (!hand.some(fits) && hand.length) {
+      const from = library.findIndex(fits);
+      const to = Math.floor(random() * hand.length) % hand.length;
+      [hand[to], library[from]] = [library[from], hand[to]];
     }
     if (redraws) log.push(`No ${needs.label} in hand: reshuffled and redrew ${redraws} time${redraws === 1 ? '' : 's'}`);
   }

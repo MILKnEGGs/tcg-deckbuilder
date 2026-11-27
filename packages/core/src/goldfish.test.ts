@@ -105,6 +105,19 @@ describe('goldfish', () => {
     expect([f.stack.length, f.hand.length]).toEqual([5, before + 1]);
   });
 
+  it('always ends up with the required card, even when every shuffle misses it', () => {
+    const basic = { id: 'C0', name: 'Basic', price: 0 };
+    const idx = new Map([['C0', basic]]);
+    // C0 is listed last, and this "random" never moves anything, so every redraw deals the same top 7.
+    const one: Deck = { ...deck, zones: { main: [...deck.zones.main.slice(1), { id: 'C0', qty: 1, owned: 0 }] } };
+    const pk: GoldfishDef = { hand: 7, mulligans: 0, draw: 1, turn: 'Turn', zones: ['main'], openingNeeds: { label: 'Basic', test: (c) => c.name === 'Basic' } };
+    const stuck = () => 0.999999;
+    const f = start(one, pk, idx, stuck);
+    expect(f.hand).toContain('C0');
+    expect(f.hand).toHaveLength(7);
+    expect(f.hand.length + f.library.length).toBe(58);
+  });
+
   it('computes the odds of drawing at least one of a card', () => {
     expect(atLeastOne(50, 0, 6)).toBe(0);
     expect(atLeastOne(50, 50, 6)).toBe(1);
