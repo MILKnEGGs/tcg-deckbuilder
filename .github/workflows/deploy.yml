@@ -23,6 +23,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      failed: ${{ steps.data.outputs.failed }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -40,7 +42,10 @@ jobs:
           path: apps/universus/scripts/uvsultra.json
           key: uvsultra-${{ steps.week.outputs.week }}
           restore-keys: uvsultra-
-      - run: npm run data
+      # An app whose source fails keeps its live cards and the rest still update (see scripts/data.mjs);
+      # the "report" job below then fails the run so GitHub emails about it.
+      - id: data
+        run: npm run data
         env:
           GITHUB_TOKEN: ${{ github.token }}
       - run: npm run build
@@ -57,3 +62,13 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # After publishing, fail the run if any app's card data couldn't be downloaded, so it isn't missed.
+  report:
+    needs: [build, deploy]
+    if: needs.build.outputs.failed != ''
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "::error::Card data failed for: ${{ needs.build.outputs.failed }}. They kept the cards that were live; the other games updated. See the build job's \"npm run data\" log."
+          exit 1

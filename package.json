@@ -9,7 +9,7 @@
   ],
   "scripts": {
     "dev": "npm run dev -w apps/swu",
-    "data": "npm run data --workspaces --if-present",
+    "data": "node scripts/data.mjs",
     "test": "vitest run",
     "check": "npm run check --workspaces --if-present",
     "build": "npm run build --workspaces --if-present && node scripts/assemble.mjs"
