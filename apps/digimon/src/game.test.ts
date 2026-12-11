@@ -84,6 +84,17 @@ describe('Digimon decklists', () => {
     expect(tts.zones.main).toEqual([{ id: 'BT2-010', qty: 1, owned: 0 }]);
   });
 
+  it('reads card numbers from newer product lines (BD, SD, ED)', () => {
+    const newer = ['BD01-03', 'SD01-03', 'ED01-012'].map((id) => card(id, 'Digimon', { name: 'Liskmon' }));
+    const all = indexCards({ updated: '', cards: newer });
+    const d = game.importDeck('1 Liskmon BD01-03\n2 Liskmon SD01-03\n3 Liskmon ED01-012', all, formats);
+    expect(d.zones.main).toEqual([
+      { id: 'BD01-03', qty: 1, owned: 0 },
+      { id: 'SD01-03', qty: 2, owned: 0 },
+      { id: 'ED01-012', qty: 3, owned: 0 },
+    ]);
+  });
+
   it('sends TCGplayer Mass Entry the exact product id, since many cards share a name', () => {
     const c = card('BT11-046', 'Digimon', { name: 'Agumon', tcg: 515700, tcgName: 'Agumon' });
     const all = indexCards({ updated: '', cards: [c] });

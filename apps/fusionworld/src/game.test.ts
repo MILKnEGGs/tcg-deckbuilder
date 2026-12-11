@@ -29,7 +29,7 @@ const roshi = card('FB01-005');
 const babidi = card('FB04-085', { colors: ['Black'] });
 const metaCooler = card('FB01-131', { text: '[Permanent] You can include as many copies of this card in your deck as you like.' });
 const ball = card('FB07-119', { type: 'Extra', text: '[Dragon Ball] (You can include as many copies of cards with [Dragon Ball] in your deck as you like…)' });
-const future = card('FB12-001', { released: '2026-12-11' });
+const future = card('FB12-001', { released: '2099-01-01' }); // far off, so the test never ages out
 const event = card('FP-030', { type: 'Leader', text: 'This card can only be used in specified events.' });
 const cards = indexCards({ updated: '', cards: [goku, ...red, blue, starter, roshi, babidi, metaCooler, ball, future, event] });
 const messages = (d: ReturnType<typeof newDeck>) => game.validate(d, cards, fmt).map((i) => `${i.level}: ${i.message}`);

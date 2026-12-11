@@ -24,7 +24,7 @@ const finals = Array.from({ length: 2 }, (_, i) => card(`CSM-1-${String(i + 50).
 const jjk = card('JJK-1-001');
 const monarch = card('SLG-1-035', { type: 'Site' });
 const asuka = card('EVA-1-051');
-const future = card('MHA-1-001', { released: '2026-12-11' });
+const future = card('MHA-1-001', { released: '2099-01-01' }); // far off, so the test never ages out
 const cards = indexCards({ updated: '', cards: [...csm, ...finals, jjk, monarch, asuka, future] });
 const messages = (d: ReturnType<typeof newDeck>) => game.validate(d, cards, fmt).map((i) => `${i.level}: ${i.message}`);
 
